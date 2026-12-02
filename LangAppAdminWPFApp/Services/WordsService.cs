@@ -171,7 +171,7 @@ namespace LangApp.Admin.WPF.Services
                     ("Bearer", _tokenStorage.AccessToken);
 
                 var response = await _client.PostAsJsonAsync(
-                    "api/Words/import-baseWords-by-categories", dataSet, cancellationToken);
+                    "api/Words/import-baseWords-with-categories", dataSet, cancellationToken);
 
                 if(response.IsSuccessStatusCode)
                 {
