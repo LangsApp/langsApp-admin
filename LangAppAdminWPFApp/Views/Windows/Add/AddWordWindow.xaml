@@ -56,6 +56,7 @@
             <RowDefinition Height="20"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="20"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -86,7 +87,8 @@
                       IsTextSearchEnabled="True"
                       DisplayMemberPath="Name"
                       IsEditable="True"
-                      IsReadOnly="False">
+                      IsReadOnly="False"
+                      IsEnabled="{Binding IsManualEntryEnabled}">
 
                 <!--<i:Interaction.Triggers>
                     <i:EventTrigger EventName="KeyUp">
@@ -123,12 +125,14 @@
                          Grid.ColumnSpan="2"
                          Style="{StaticResource InputStyle}"
                          Text="{Binding NewWordText,
-                                        UpdateSourceTrigger=PropertyChanged}"/>
+                                        UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsManualEntryEnabled}"/>
 
                 <Button Grid.Column="3"
                         Content="+ Add"
                         Style="{StaticResource PrimaryButtonStyle}"
-                        Command="{Binding AddWordsToListCommand}"/>
+                        Command="{Binding AddWordsToListCommand}"
+                        IsEnabled="{Binding IsManualEntryEnabled}"/>
             </Grid>
         </Grid>
 
@@ -195,15 +199,22 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+
         </Grid>
 
         <TextBlock Grid.Row="7"
+                   Text="{Binding LoadedFileName,
+                   StringFormat=Selected file: {0}}"
+                   Foreground="#16A34A"
+                   FontWeight="SemiBold"/>
+        
+        <TextBlock Grid.Row="8"
                    Text="{Binding ErrorMessage}"
                    Margin="0,10,0,0"
                    Foreground="#DC2626"
                    TextWrapping="Wrap"/>
 
-        <StackPanel Grid.Row="9"
+        <StackPanel Grid.Row="10"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right">
 

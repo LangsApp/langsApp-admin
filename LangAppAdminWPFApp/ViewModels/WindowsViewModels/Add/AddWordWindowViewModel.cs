@@ -27,6 +27,8 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
         private ICommand? _closeAddWordWindowCommand;
         private ICommand? _saveWordsCommand;
         private ICommand? _addWordsToList;
+        private bool _isFileLoaded;
+        private string _loadedFileName = string.Empty;
         //private ICommand? _filterCommand;
         private ICommand? _loadWordsFromFileCommand;
         private CancellationTokenSource? _cancellationTokenSource;
@@ -93,12 +95,15 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
                 return;
             }
 
+
             var request = new DataSetBaseWordsNCategoriesDTO
             {
                 DataSet = dataset
             };
 
             await _wordService.ImportWordsWithCategoriesAsync(request, _cancellationTokenSource.Token);
+            LoadedFileName = Path.GetFileName(dialog.FileName);
+            IsFileLoaded = true;
         }
         public void AddNewWordsToList(object? param)
         {
@@ -163,6 +168,39 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
                     newWordText = value;
                     NotifyPropertyChanged();
                 }
+            }
+        }
+
+        public bool IsFileLoaded
+        {
+            get => _isFileLoaded;
+            set
+            {
+                if (_isFileLoaded == value)
+                {
+                    return;
+                }
+
+                _isFileLoaded = value;
+                NotifyPropertyChanged();
+                NotifyPropertyChanged(nameof(IsManualEntryEnabled));
+            }
+        }
+
+        public bool IsManualEntryEnabled => !IsFileLoaded;
+
+        public string LoadedFileName
+        {
+            get => _loadedFileName;
+            set
+            {
+                if (_loadedFileName == value)
+                {
+                    return;
+                }
+
+                _loadedFileName = value;
+                NotifyPropertyChanged();
             }
         }
 
