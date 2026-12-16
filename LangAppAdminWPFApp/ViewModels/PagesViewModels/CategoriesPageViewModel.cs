@@ -29,6 +29,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
         private ICommand? _openEditCategoryCommand;
         private ICommand? _deleteCategoryCommand;
         private ICommand? _savePublicationChangesCommand;
+        private string _searchText = string.Empty;
 
         public int CurrentPage => _pagenateViewModel.PaginateNumber;
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -108,7 +109,39 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             //ShowPage(1);
         }
 
-        
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText == value)
+                {
+                    return;
+                }
+
+                _searchText = value;
+                NotifyPropertyChanged();
+
+                ApplyWordsFilter();
+            }
+        }
+
+        private void ApplyWordsFilter()
+        {
+            var searchText = _searchText.Trim();
+
+            var filteredWords = string.IsNullOrWhiteSpace(searchText)
+                ? _allCategories
+                : _allCategories
+                    .Where(category =>
+                        category.Name.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+            _pagenateViewModel.GetCollection(filteredWords);
+            _pagenateViewModel.ShowPage(1);
+        }
         private async Task SavePublicationChanges(object? param)
         {
             //var updatedCategories = _allCategories.Where(c => c.Published != _copyAllCategories.FirstOrDefault(cc => cc.Id == c.Id)?.Published

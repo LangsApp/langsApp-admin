@@ -10,6 +10,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
@@ -27,6 +28,8 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
         private ICommand? _openEditWordCommand;
         private ICommand? _deleteBaseWordCommand;
         private ICommand? _savePublicationChangesCommand;
+        //private ICommand? filterCommand;
+        private string _searchText = string.Empty;
 
         public int CurrentPage => _paginateViewModel.PaginateNumber;
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -54,6 +57,9 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             ??= new AsyncRelayCommand(DeleteBaseWord, CanDeleteBaseWord);
         public ICommand SavePublicationChangesCommand => _savePublicationChangesCommand
             ??= new AsyncRelayCommand(SavePublicationChanges);
+
+        //public ICommand? FilterCommand => filterCommand 
+        //    ??= new RelayCommand(FilterMethod);
         public ICommand PreviousPageCommand { get; }
         public ICommand NextPageCommand { get; }
 
@@ -95,12 +101,66 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 }
             }
 
-            _paginateViewModel.GetCollection(_allBaseWords);
-            _paginateViewModel.ShowPage(1);
+            //_paginateViewModel.GetCollection(_allBaseWords);
+            //_paginateViewModel.ShowPage(1);
+            ApplyWordsFilter();
 
             //ShowPage(1);
         }
 
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText == value)
+                {
+                    return;
+                }
+
+                _searchText = value;
+                NotifyPropertyChanged();
+
+                ApplyWordsFilter();
+            }
+        }
+
+        private void ApplyWordsFilter()
+        {
+            var searchText = _searchText.Trim();
+
+            var filteredWords = string.IsNullOrWhiteSpace(searchText)
+                ? _allBaseWords
+                : _allBaseWords
+                    .Where(word =>
+                        word.NormalizedWord.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase) ||
+                        word.DisplayWord.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+            _paginateViewModel.GetCollection(filteredWords);
+            _paginateViewModel.ShowPage(1);
+        }
+        //private void FilterMethod(object? param)
+        //{
+
+        //    if (SortedBooks == null) return;
+
+        //    if (param is TextBox tb)
+        //    {
+        //        SortedBooks.Filter = item =>
+        //        {
+        //            if (item is Book book)
+        //            {
+        //                return book?.Title?.ToLower()?.Contains(tb.Text.ToLower()) ?? false;
+        //            }
+        //            return false;
+        //        };
+        //    }
+        //}
         private async Task SavePublicationChanges(object? param)
         {
             var updatedBaseWords = new List<ReviewAndPublishDTO>();
