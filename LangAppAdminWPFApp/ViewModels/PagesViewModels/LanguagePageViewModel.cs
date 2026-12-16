@@ -22,6 +22,7 @@ public class LanguagePageViewModel : INotifyPropertyChanged
     private ICommand? _openEditLanguageCommand;
     private ICommand? _deleteLanguageCommand;
     private ICommand? _savePublicationChangesCommand;
+    private string _searchText = string.Empty;
 
     public int CurrentPage => _pagenateViewModel.PaginateNumber;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -90,11 +91,45 @@ public class LanguagePageViewModel : INotifyPropertyChanged
             }
         }
 
-        _pagenateViewModel.GetCollection(_allLanguages);
-        _pagenateViewModel.ShowPage(1);
-        
+        ApplyWordsFilter();
+
         //ShowPage(1);
     }
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (_searchText == value)
+            {
+                return;
+            }
+
+            _searchText = value;
+            NotifyPropertyChanged();
+
+            ApplyWordsFilter();
+        }
+    }
+
+    private void ApplyWordsFilter()
+    {
+        var searchText = _searchText.Trim();
+
+        var filteredLanguages = string.IsNullOrWhiteSpace(searchText)
+            ? _allLanguages
+            : _allLanguages
+                .Where(language =>
+                    language.Name.Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+        _pagenateViewModel.GetCollection(filteredLanguages);
+        _pagenateViewModel.ShowPage(1);
+    }
+
     private async Task SavePublicationChanges(object? param)
     {
         var updatedLanguages = new List<ReviewAndPublishDTO>();

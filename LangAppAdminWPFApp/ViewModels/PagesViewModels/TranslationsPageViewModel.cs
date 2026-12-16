@@ -27,6 +27,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
         private ICommand? _openEditTranslateCommand;
         private ICommand? _deleteTranslateCommand;
         private ICommand? _savePublicationChangesCommand;
+        private string _searchText = string.Empty;
 
         public int CurrentPage => _paginateViewModel.PaginateNumber;
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -103,7 +104,46 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
 
             //ShowPage(1);
         }
-        
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText == value)
+                {
+                    return;
+                }
+
+                _searchText = value;
+                NotifyPropertyChanged();
+
+                ApplyWordsFilter();
+            }
+        }
+
+        private void ApplyWordsFilter()
+        {
+            var searchText = _searchText.Trim();
+
+            var filteredTranslates = string.IsNullOrWhiteSpace(searchText)
+                ? _allTranslates
+                : _allTranslates
+                    .Where(translate =>
+                        translate.BaseWord.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase) ||
+                        translate.NormalizedTranslatedWord.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase) ||
+                        translate.TranslateTo.Contains(searchText,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+            _paginateViewModel.GetCollection(filteredTranslates);
+            _paginateViewModel.ShowPage(1);
+        }
+
         private async Task SavePublicationChanges(object? param)
         {
             var updatedTranslates = new List<ReviewAndPublishDTO>();

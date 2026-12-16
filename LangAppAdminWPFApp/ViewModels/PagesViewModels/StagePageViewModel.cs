@@ -27,6 +27,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
         private ICommand? _openEditStageCommand;
         private ICommand? _deleteStageCommand;
         private ICommand? _savePublicationChangesCommand;
+        private string _searchText = string.Empty;
 
         public int CurrentPage => _paginateViewModel.PaginateNumber;
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -96,6 +97,40 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             }
 
             _paginateViewModel.GetCollection(_allStages);
+            _paginateViewModel.ShowPage(1);
+        }
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText == value)
+                {
+                    return;
+                }
+
+                _searchText = value;
+                NotifyPropertyChanged();
+
+                ApplyWordsFilter();
+            }
+        }
+
+        private void ApplyWordsFilter()
+        {
+            var searchText = _searchText.Trim();
+
+            var filteredStages = string.IsNullOrWhiteSpace(searchText)
+                ? _allStages
+                : _allStages
+                    .Where(stage =>
+                        stage.Name.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+            _paginateViewModel.GetCollection(filteredStages);
             _paginateViewModel.ShowPage(1);
         }
 
