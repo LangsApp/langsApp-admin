@@ -2,14 +2,20 @@
 using LangApp.Admin.WPF.Infrastructure;
 using LangApp.Admin.WPF.Models;
 using LangApp.Admin.WPF.Services.Interfaces;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Data;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 
 namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
@@ -17,28 +23,88 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
     public class AddWordWindowViewModel : INotifyPropertyChanged
     {
         private readonly IWordsService _wordService;
+        private readonly ICategoryService _categoryService;
         private ICommand? _closeAddWordWindowCommand;
         private ICommand? _saveWordsCommand;
         private ICommand? _addWordsToList;
+        private bool _isFileLoaded;
+        private string _loadedFileName = string.Empty;
+        //private ICommand? _filterCommand;
+        private ICommand? _loadWordsFromFileCommand;
         private CancellationTokenSource? _cancellationTokenSource;
         private ObservableCollection<string> newWordsToSave = new();
+        private List<Category> _existingCategories = [];
         private string _category = string.Empty;
         private string newWordText = string.Empty;
+        private CancellationTokenSource? _loadCancellationTokenSource;
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public event EventHandler? CloseAddWordWindowRequested;
 
-        public AddWordWindowViewModel(IWordsService wordService)
+        public AddWordWindowViewModel(IWordsService wordService, ICategoryService categoryService)
         {
             _wordService = wordService;
+            _categoryService = categoryService;
         }
 
         public ICommand CloseAddWordWindowCommand =>
             _closeAddWordWindowCommand ??= new RelayCommand(CloseAddWordWindow);
         public ICommand AddWordsToListCommand => _addWordsToList ??= new RelayCommand(AddNewWordsToList);
         public ICommand SaveWordsCommand => _saveWordsCommand ??= new AsyncRelayCommand(AddNewWordsAsync);
-        
+        public ICommand LoadWordsFromFileCommand =>
+            _loadWordsFromFileCommand ??= new AsyncRelayCommand(LoadWordsFromFile);
 
+        //public ICommand FilterCommand => _filterCommand ??= new RelayCommand(FilterCategories);
+
+
+        //public void FilterCategories(object? param)
+        //{
+        //    //MessageBox.Show("Test");
+        //}
+
+        public async Task LoadWordsFromFile(object? param)
+        {
+            _cancellationTokenSource = new CancellationTokenSource();
+            var categories = new List<string>();
+
+            var words = new List<string>();
+
+            var dialog = new OpenFileDialog
+            {
+                Title = "Select a file with words",
+                Filter = "JSON files (*.json)|*.json",
+                Multiselect = false
+            };
+
+            if(dialog.ShowDialog() != true)
+            {
+                // доопрацювати повідомлення про помилку
+                return;
+            }
+
+
+            var content = await File.ReadAllTextAsync(dialog.FileName);
+
+            var dataset =
+                JsonSerializer.Deserialize<Dictionary<string, List<string>>>(content);
+
+
+            if (dataset == null)
+            {
+                // доопрацювати повідомлення про помилку
+                return;
+            }
+
+
+            var request = new DataSetBaseWordsNCategoriesDTO
+            {
+                DataSet = dataset
+            };
+
+            await _wordService.ImportWordsWithCategoriesAsync(request, _cancellationTokenSource.Token);
+            LoadedFileName = Path.GetFileName(dialog.FileName);
+            IsFileLoaded = true;
+        }
         public void AddNewWordsToList(object? param)
         {
             if (!string.IsNullOrWhiteSpace(NewWordText))
@@ -58,20 +124,26 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
                 var request = new CreateBaseWordsByCategoryDTO
                 {
                     CategoryName = Category,
-                    Words = newWordsToSave.Select(word => new CreateBaseWordDTO { BaseWord = word }).ToList()
+                    Words = newWordsToSave.ToList()
                 };
 
                 await _wordService.AddNewBaseWordsByCategoryAsync(request, _cancellationTokenSource.Token);
             }
-            else if (newWordsToSave.Count == 1)
+            else
             {
                 var request = new CreateBaseWordDTO
                 {
-                    BaseWord = newWordsToSave.FirstOrDefault() ?? string.Empty
+                    BaseWord = newWordsToSave.ToList()
                 };
 
                 await _wordService.AddNewBaseWordAsync(request, _cancellationTokenSource.Token);
             }
+        }
+
+        public List<Category> ExistCategories
+        {
+            get => _existingCategories;
+
         }
 
         public string Category
@@ -99,6 +171,39 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
             }
         }
 
+        public bool IsFileLoaded
+        {
+            get => _isFileLoaded;
+            set
+            {
+                if (_isFileLoaded == value)
+                {
+                    return;
+                }
+
+                _isFileLoaded = value;
+                NotifyPropertyChanged();
+                NotifyPropertyChanged(nameof(IsManualEntryEnabled));
+            }
+        }
+
+        public bool IsManualEntryEnabled => !IsFileLoaded;
+
+        public string LoadedFileName
+        {
+            get => _loadedFileName;
+            set
+            {
+                if (_loadedFileName == value)
+                {
+                    return;
+                }
+
+                _loadedFileName = value;
+                NotifyPropertyChanged();
+            }
+        }
+
         public ObservableCollection<string> NewWordsToSave
         {
             get => newWordsToSave;
@@ -112,7 +217,15 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
             }
         }
 
-        
+        public async Task LoadCategoriesAsync()
+        {
+            _loadCancellationTokenSource?.Cancel();
+            _loadCancellationTokenSource?.Dispose();
+            _loadCancellationTokenSource = new CancellationTokenSource();
+
+            _existingCategories = await _categoryService.GetPublishedCategoriesAsync(_loadCancellationTokenSource.Token);
+            NotifyPropertyChanged(nameof(ExistCategories));
+        }
 
 
         public void CloseAddWordWindow(object? _)
