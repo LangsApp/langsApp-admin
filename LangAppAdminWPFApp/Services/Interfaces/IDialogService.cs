@@ -9,7 +9,7 @@ namespace LangApp.Admin.WPF.Services.Interfaces
 {
     public interface IDialogService
     {
-        void OpenAddCategoryDialog();
+        bool OpenAddCategoryDialog();
         void OpenAddLanguageDialog();
         void OpenAddStageDialog();
         void OpenAddWordDialog();
@@ -20,5 +20,6 @@ namespace LangApp.Admin.WPF.Services.Interfaces
         void OpenEditWordDialog(BaseWord selectedWord);
         bool ConfirmAction(string message, string objToDelete, string title);
         void ShowError(string message, string title);
+        void ShowInformation(string message, string title);
     }
 }

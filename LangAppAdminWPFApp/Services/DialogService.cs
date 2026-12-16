@@ -20,10 +20,10 @@ namespace LangApp.Admin.WPF.Services
             _windowFactory = windowFactory;
         }
 
-        public void OpenAddCategoryDialog()
+        public bool OpenAddCategoryDialog()
         {
             AddCategoryWindow window = _windowFactory.Create<AddCategoryWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
 
         public void OpenAddLanguageDialog()
@@ -86,6 +86,15 @@ namespace LangApp.Admin.WPF.Services
         public void ShowError(string message, string title)
         {
             MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        public void ShowInformation(string message, string title)
+        {
+            MessageBox.Show(
+                message,
+                title,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
     }
 }

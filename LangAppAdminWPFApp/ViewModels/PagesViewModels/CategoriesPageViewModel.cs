@@ -54,7 +54,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 _ => _pagenateViewModel.HasNextPage);
         }
 
-        public ICommand OpenAddCategoryCommand => _openAddCategoryCommand ??= new RelayCommand(OpenAddCategoryWindow);
+        public ICommand OpenAddCategoryCommand => _openAddCategoryCommand ??= new AsyncRelayCommand(OpenAddCategoryWindow);
         public ICommand OpenEditCategoryCommand => _openEditCategoryCommand 
             ??= new RelayCommand(OpenEditCategoryWindow, CanOpenEditCategoryWindow);
         public ICommand DeleteCategoryCommand => _deleteCategoryCommand 
@@ -82,6 +82,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             _loadCancellationTokenSource = new CancellationTokenSource();
 
             _allCategories = await _categoryService.GetCategoriesAsync(_loadCancellationTokenSource.Token);
+            
             _copyAllCategories = new List<Category>(_allCategories.Select(c => new Category
             {
                 Id = c.Id,
@@ -91,6 +92,9 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 CanChangePublished = c.CanChangePublished,
                 CanChangeReviewed = c.CanChangeReviewed
             }));
+
+            _allCategories.Reverse();
+            _copyAllCategories.Reverse();
 
             foreach (var category in _allCategories)
             {
@@ -182,9 +186,20 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             return param is Category category && !category.Published;
         }
 
-        private void OpenAddCategoryWindow(object? _)
+        private async Task OpenAddCategoryWindow(object? _)
         {
-            _dialogService.OpenAddCategoryDialog();
+            bool categoryAdded = _dialogService.OpenAddCategoryDialog();
+
+            if(!categoryAdded)
+            {
+                return;
+            }
+
+            await LoadCategoriesAsync();
+
+            _dialogService.ShowInformation(
+                    "Category was added successfully.",
+                    "Success");
         }
 
         private void OpenEditCategoryWindow(object? param)
