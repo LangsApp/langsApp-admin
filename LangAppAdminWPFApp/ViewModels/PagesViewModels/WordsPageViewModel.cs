@@ -50,7 +50,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 _ => _paginateViewModel.HasNextPage);
         }
 
-        public ICommand OpenAddWordCommand => _openAddWordCommand ??= new RelayCommand(OpenAddWordWindow);
+        public ICommand OpenAddWordCommand => _openAddWordCommand ??= new AsyncRelayCommand(OpenAddWordWindow);
         public ICommand OpenEditWordCommand => _openEditWordCommand
             ??= new RelayCommand(OpenEditWordWindow, CanOpenEditWordCommand);
         public ICommand DeleteBaseWordCommand => _deleteBaseWordCommand
@@ -89,6 +89,10 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 CanChangeReviewed = bw.CanChangeReviewed
 
             }));
+
+            _allBaseWords.Reverse();
+            _copyAllBaseWords.Reverse();
+
             foreach (var baseWord in _allBaseWords)
             {
                 if (baseWord.Published)
@@ -191,9 +195,20 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             await _wordsService.PublishBaseWordsAsync(updatedBaseWords, _loadCancellationTokenSource.Token);
         }
 
-        public void OpenAddWordWindow(object? _)
+        public async Task OpenAddWordWindow(object? _)
         {
-            _dialogService.OpenAddWordDialog();
+            bool wordsAdded = _dialogService.OpenAddWordDialog();
+
+            if(!wordsAdded)
+            {
+                return;
+            }
+
+            await LoadWordsAsync();
+
+            _dialogService.ShowInformation(
+                "Words was added successfully.",
+                "Success");
         }
         private void OnPageChanged(object? sender, EventArgs e)
         {

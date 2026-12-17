@@ -26,21 +26,21 @@ namespace LangApp.Admin.WPF.Services
             return window.ShowDialog() == true;
         }
 
-        public void OpenAddLanguageDialog()
+        public bool OpenAddLanguageDialog()
         {
             AddLanguageWindow window = _windowFactory.Create<AddLanguageWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
-        public void OpenAddStageDialog()
+        public bool OpenAddStageDialog()
         {
             AddStageWindow window = _windowFactory.Create<AddStageWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
 
-        public void OpenAddWordDialog()
+        public bool OpenAddWordDialog()
         {
             AddWordWindow window = _windowFactory.Create<AddWordWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
         
         public void OpenEditCategoryDialog(Category selectedCategory)

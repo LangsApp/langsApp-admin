@@ -25,11 +25,17 @@ namespace LangApp.Admin.WPF.Views.Windows
             InitializeComponent();
             DataContext = addLanguageWindowViewModel;
             addLanguageWindowViewModel.CloseAddLanguageWindowRequested += OnCloseAddLanguageWindowRequested;
+            addLanguageWindowViewModel.LanguageAddedSuccessfully += OnLanguageAddedSuccessfully;
         }
 
         private void OnCloseAddLanguageWindowRequested(object? sender, EventArgs e)
         {
             Close();
+        }
+
+        private void OnLanguageAddedSuccessfully(object? sender, EventArgs e)
+        {
+            DialogResult = true;
         }
     }
 }

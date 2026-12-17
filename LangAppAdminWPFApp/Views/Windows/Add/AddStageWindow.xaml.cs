@@ -25,11 +25,17 @@ namespace LangApp.Admin.WPF.Views.Windows
             InitializeComponent();
             DataContext = addStageWindowViewModel;
             addStageWindowViewModel.CloseAddStageWindowRequested += OnCloseAddStageWindowRequested;
+            addStageWindowViewModel.StageAddedSuccessfully += OnStageAddedSuccessfully;
         }
 
         private void OnCloseAddStageWindowRequested(object? sender, EventArgs e)
         {
             Close();
+        }
+
+        private void OnStageAddedSuccessfully(object? sender, EventArgs e)
+        {
+            DialogResult = true;
         }
     }
 }

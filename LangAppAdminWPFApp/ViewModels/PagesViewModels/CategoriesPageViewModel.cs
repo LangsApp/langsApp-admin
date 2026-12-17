@@ -107,8 +107,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                     category.CanChangeReviewed = false;
                 }
             }
-            _pagenateViewModel.GetCollection(_allCategories);
-            _pagenateViewModel.ShowPage(1);
+            ApplyWordsFilter();
 
             //ShowPage(1);
         }

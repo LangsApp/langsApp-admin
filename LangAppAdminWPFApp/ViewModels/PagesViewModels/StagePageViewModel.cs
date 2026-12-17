@@ -58,7 +58,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
 
         public ICommand PreviousPageCommand { get; }
         public ICommand NextPageCommand { get; }
-        public ICommand OpenAddStageCommand => _openAddStageCommand ??= new RelayCommand(OpenAddStageWindow);
+        public ICommand OpenAddStageCommand => _openAddStageCommand ??= new AsyncRelayCommand(OpenAddStageWindow);
         public ICommand OpenEditStageCommand => _openEditStageCommand
             ??= new RelayCommand(OpenEditStageWindow, CanOpenEditStageWindow);
         public ICommand DeleteStageCommand => _deleteStageCommand
@@ -84,6 +84,9 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 CanChangePublished = s.CanChangePublished
             }));
 
+            _allStages.Reverse();
+            _copyAllStages.Reverse();
+
             foreach (var stage in _allStages)
             {
                 if (stage.Published)
@@ -96,8 +99,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 }
             }
 
-            _paginateViewModel.GetCollection(_allStages);
-            _paginateViewModel.ShowPage(1);
+            ApplyWordsFilter();
         }
 
         public string SearchText
@@ -161,9 +163,20 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             _loadCancellationTokenSource = new CancellationTokenSource();
             await _stageService.PublishStagesAsync(updatedStages, _loadCancellationTokenSource.Token);
         }
-        public void OpenAddStageWindow(object? _)
+        public async Task OpenAddStageWindow(object? _)
         {
-            _dialogService.OpenAddStageDialog();
+            bool stageAdded = _dialogService.OpenAddStageDialog();
+
+            if(!stageAdded)
+            {
+                return;
+            }
+
+            await LoadStagesAsync();
+
+            _dialogService.ShowInformation(
+                "Stage was added successfully.",
+                "Success");
         }
 
         private void OnPageChanged(object? sender, EventArgs e)
