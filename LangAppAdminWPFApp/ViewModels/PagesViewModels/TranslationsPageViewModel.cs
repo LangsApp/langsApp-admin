@@ -87,6 +87,10 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 CanChangePublished = t.CanChangePublished,
                 CanChangeReviewed = t.CanChangeReviewed
             }));
+
+            _allTranslates.Reverse();
+            _copyAllTranslates.Reverse();
+
             foreach (var translate in _allTranslates)
             {
                 if (translate.Published)
@@ -99,8 +103,7 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
                 }
             }
 
-            _paginateViewModel.GetCollection(_allTranslates);
-            _paginateViewModel.ShowPage(1);
+            ApplyWordsFilter();
 
             //ShowPage(1);
         }
@@ -180,6 +183,12 @@ namespace LangApp.Admin.WPF.ViewModels.PagesViewModels
             _loadCancellationTokenSource?.Dispose();
             _loadCancellationTokenSource = new CancellationTokenSource();
             await _translatesService.CreateTranslatesAsync(_loadCancellationTokenSource.Token);
+
+            await LoadTranslatesAsync();
+
+            _dialogService.ShowInformation(
+                "Translates were added successfully",
+                "Success");
         }
 
         private void OnPageChanged(object? sender, EventArgs e)

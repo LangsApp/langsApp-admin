@@ -40,6 +40,7 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public event EventHandler? CloseAddWordWindowRequested;
+        public event EventHandler? WordsAddedSuccessfully;
 
         public AddWordWindowViewModel(IWordsService wordService, ICategoryService categoryService)
         {
@@ -104,6 +105,8 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
             await _wordService.ImportWordsWithCategoriesAsync(request, _cancellationTokenSource.Token);
             LoadedFileName = Path.GetFileName(dialog.FileName);
             IsFileLoaded = true;
+
+            WordsAddedSuccessfully?.Invoke(this, EventArgs.Empty);
         }
         public void AddNewWordsToList(object? param)
         {
@@ -138,6 +141,8 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
 
                 await _wordService.AddNewBaseWordAsync(request, _cancellationTokenSource.Token);
             }
+
+            WordsAddedSuccessfully?.Invoke(this, EventArgs.Empty);
         }
 
         public List<Category> ExistCategories

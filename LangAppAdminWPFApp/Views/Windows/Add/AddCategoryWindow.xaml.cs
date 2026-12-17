@@ -25,11 +25,17 @@ namespace LangApp.Admin.WPF.Views.Windows
             InitializeComponent();
             DataContext = addCategoryWindowViewModel;
             addCategoryWindowViewModel.CloseAddCategoryWindowRequested += OnCloseAddCategoryWindowRequested;
+            addCategoryWindowViewModel.CategoryAddedSuccessfully += OnCategoryAddedSuccessfully;
         }
 
         private void OnCloseAddCategoryWindowRequested(object? sender, EventArgs e)
         {
             Close();
+        }
+
+        private void OnCategoryAddedSuccessfully(object? sender, EventArgs e)
+        {
+            DialogResult = true;
         }
     }
 }

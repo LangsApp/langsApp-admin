@@ -23,6 +23,7 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public event EventHandler? CloseAddLanguageWindowRequested;
+        public event EventHandler? LanguageAddedSuccessfully;
 
         public AddLanguageWindowViewModel(ILanguageService languageService) 
         {
@@ -42,6 +43,8 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
                 && !string.IsNullOrWhiteSpace(_newLanguage.LangCode))
             {
                 await _languageService.AddNewLanguageAsync(_newLanguage, _cancellationTokenSource.Token);
+
+                LanguageAddedSuccessfully?.Invoke(this, EventArgs.Empty);
             }
         }
 

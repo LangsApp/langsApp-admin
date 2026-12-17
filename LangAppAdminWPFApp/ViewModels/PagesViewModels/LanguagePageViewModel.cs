@@ -7,6 +7,7 @@ using LangApp.Admin.WPF.ViewModels;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 public class LanguagePageViewModel : INotifyPropertyChanged
@@ -43,7 +44,7 @@ public class LanguagePageViewModel : INotifyPropertyChanged
             _ => _pagenateViewModel.HasNextPage);
     }
 
-    public ICommand OpenAddLanguageCommand => _openAddLanguageCommand ??= new RelayCommand(OpenAddLanguageWindow);
+    public ICommand OpenAddLanguageCommand => _openAddLanguageCommand ??= new AsyncRelayCommand(OpenAddLanguageWindow);
     public ICommand OpenEditLanguageCommand => _openEditLanguageCommand
         ??= new RelayCommand(OpenEditLanguageWindow, CanOpenEditLanguageWindow);
     public ICommand DeleteLanguageCommand => _deleteLanguageCommand
@@ -78,6 +79,9 @@ public class LanguagePageViewModel : INotifyPropertyChanged
             CanChangeReviewed = l.CanChangeReviewed,
             CanChangePublished = l.CanChangePublished
         }));
+
+        _allLanguages.Reverse();
+        _copyAllLanguages.Reverse();
 
         foreach (var language in _allLanguages)
         {
@@ -158,9 +162,20 @@ public class LanguagePageViewModel : INotifyPropertyChanged
 
         await _languageService.PublishLanguagesAsync(updatedLanguages, _loadCancellationTokenSource.Token);
     }
-    public void OpenAddLanguageWindow(object? _)
+    public async Task OpenAddLanguageWindow(object? _)
     {
-        _dialogService.OpenAddLanguageDialog();
+        bool languageAdded = _dialogService.OpenAddLanguageDialog();
+
+        if(!languageAdded)
+        {
+            return;
+        }
+
+        await LoadLanguageAsync();
+
+        _dialogService.ShowInformation(
+            "Language was added successfully.",
+            "Success");
     }
 
     private void OnPageChanged(object? sender, EventArgs e)

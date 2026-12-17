@@ -22,6 +22,7 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public event EventHandler? CloseAddStageWindowRequested;
+        public event EventHandler? StageAddedSuccessfully;
 
         public AddStageWindowViewModel(IStageService stageService)
         {
@@ -41,6 +42,8 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
                 && !int.IsNegative(_newStage.Order))
             {
                 await _stageService.AddNewStageAsync(_newStage, _cancellationTokenSource.Token);
+
+                StageAddedSuccessfully?.Invoke(this, EventArgs.Empty);
             }
         }
 

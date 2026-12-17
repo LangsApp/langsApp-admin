@@ -22,6 +22,7 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public event EventHandler? CloseAddCategoryWindowRequested;
+        public event EventHandler? CategoryAddedSuccessfully;
 
         public AddCategoryWindowViewModel(ICategoryService categoryService)
         {
@@ -39,7 +40,9 @@ namespace LangApp.Admin.WPF.ViewModels.WindowsViewModels.Add
 
             if (_newCategory != null && !string.IsNullOrWhiteSpace(_newCategory.Name))
             {
-                await _categoryService.AddNewCategoryAsync(_newCategory.Name, _cancellationTokenSource.Token);
+               await _categoryService.AddNewCategoryAsync(_newCategory.Name, _cancellationTokenSource.Token);
+
+                CategoryAddedSuccessfully?.Invoke(this, EventArgs.Empty);
             }
         }
 

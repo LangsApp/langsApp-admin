@@ -20,27 +20,27 @@ namespace LangApp.Admin.WPF.Services
             _windowFactory = windowFactory;
         }
 
-        public void OpenAddCategoryDialog()
+        public bool OpenAddCategoryDialog()
         {
             AddCategoryWindow window = _windowFactory.Create<AddCategoryWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
 
-        public void OpenAddLanguageDialog()
+        public bool OpenAddLanguageDialog()
         {
             AddLanguageWindow window = _windowFactory.Create<AddLanguageWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
-        public void OpenAddStageDialog()
+        public bool OpenAddStageDialog()
         {
             AddStageWindow window = _windowFactory.Create<AddStageWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
 
-        public void OpenAddWordDialog()
+        public bool OpenAddWordDialog()
         {
             AddWordWindow window = _windowFactory.Create<AddWordWindow>();
-            window.ShowDialog();
+            return window.ShowDialog() == true;
         }
         
         public void OpenEditCategoryDialog(Category selectedCategory)
@@ -86,6 +86,15 @@ namespace LangApp.Admin.WPF.Services
         public void ShowError(string message, string title)
         {
             MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        public void ShowInformation(string message, string title)
+        {
+            MessageBox.Show(
+                message,
+                title,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
     }
 }

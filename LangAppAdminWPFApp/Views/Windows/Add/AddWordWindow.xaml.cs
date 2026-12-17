@@ -26,6 +26,7 @@ namespace LangApp.Admin.WPF.Views.Windows
             InitializeComponent();
             DataContext = addWordWindowViewModel;
             addWordWindowViewModel.CloseAddWordWindowRequested += OnCloseAddWordWindowRequested;
+            addWordWindowViewModel.WordsAddedSuccessfully += OnWordsAddedSuccessfully;
         }
 
         private void OnCloseAddWordWindowRequested(object? sender, EventArgs e)
@@ -39,6 +40,11 @@ namespace LangApp.Admin.WPF.Views.Windows
             {
                 await viewModel.LoadCategoriesAsync();
             }
+        }
+
+        private void OnWordsAddedSuccessfully(object? sender, EventArgs e)
+        {
+            DialogResult = true;
         }
     }
 }
